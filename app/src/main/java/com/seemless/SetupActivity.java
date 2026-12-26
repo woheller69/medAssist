@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.view.ViewTreeObserver;
 import android.widget.Button;
@@ -20,6 +21,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.documentfile.provider.DocumentFile;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -76,7 +78,9 @@ public class SetupActivity extends AppCompatActivity {
                 result -> {
                     if (result.getResultCode() == RESULT_OK && result.getData() != null) {
                         Uri sourceUri = result.getData().getData();
-                        copyUriToFile(this, sourceUri, sdcardDataFolder, "model.gguf");
+                        String filename = DocumentFile.fromSingleUri(this, sourceUri).getName();
+                        if (!filename.toLowerCase().endsWith(".gguf")) Toast.makeText(this, "Select a .gguf file",Toast.LENGTH_LONG).show();
+                        else copyUriToFile(this, sourceUri, sdcardDataFolder, "model.gguf");
                     };
                 });
 

@@ -92,7 +92,13 @@ class MainActivity : AppCompatActivity() {
         spinnerSource = findViewById(R.id.spinnerSource)
 
         inputButton.setOnClickListener { view: View? -> openSpeechRecognizer() }
-        resetButton.setOnClickListener { view: View? -> loadModelWithProgress() }
+        resetButton.setOnClickListener { view: View? ->
+            if (progressBar.isVisible) {
+                Toast.makeText(this, "Stop inference first", Toast.LENGTH_SHORT).show()
+            } else {
+                loadModelWithProgress()
+            }
+        }
         ttsButton.setOnClickListener { view: View? ->
             val split = modelReply.split("**Answer**")
             if (split.size > 1) {
@@ -221,7 +227,7 @@ class MainActivity : AppCompatActivity() {
                     val basePrompt = "Only provide short answers unless the user requests a detailed answer. Today is ${
                         LocalDate.now().format(
                         DateTimeFormatter.ofPattern("MMMM dd, yyyy", Locale.ENGLISH))}."
-                    Log.d("BasePrompt", basePrompt)
+                    if (BuildConfig.DEBUG) Log.d("BasePrompt", basePrompt)
                     val db = userDbHelper
                     if (db == null) {
                         smolLM?.addSystemPrompt(basePrompt)
@@ -236,7 +242,7 @@ class MainActivity : AppCompatActivity() {
                         smolLM?.addSystemPrompt("$basePrompt\n\n$profilePrompt")
                         mainActiveUserId = activeId
                         mainPatientPrompt = profilePrompt
-                        Log.d("Patient", profilePrompt)
+                        if (BuildConfig.DEBUG) Log.d("Patient", profilePrompt)
                     }
                 }
             } catch (e: Exception) {
