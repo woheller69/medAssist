@@ -26,6 +26,7 @@ import androidx.documentfile.provider.DocumentFile;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.util.Arrays;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
@@ -78,8 +79,7 @@ public class SetupActivity extends AppCompatActivity {
                 result -> {
                     if (result.getResultCode() == RESULT_OK && result.getData() != null) {
                         Uri sourceUri = result.getData().getData();
-                        String filename = DocumentFile.fromSingleUri(this, sourceUri).getName();
-                        if (!filename.toLowerCase().endsWith(".gguf")) Toast.makeText(this, "Select a .gguf file",Toast.LENGTH_LONG).show();
+                        if (!checkFileHeader(this, sourceUri)) Toast.makeText(this, "Select a GGUF file",Toast.LENGTH_LONG).show();
                         else copyUriToFile(this, sourceUri, sdcardDataFolder, "model.gguf");
                     };
                 });
@@ -122,6 +122,27 @@ public class SetupActivity extends AppCompatActivity {
         });
     }
 
+    private boolean checkFileHeader(Context context, Uri sourceUri) {
+
+        byte[] header = new byte[4];
+
+        try (InputStream input = context.getContentResolver().openInputStream(sourceUri)) {
+            int offset = 0;
+
+            while (offset < header.length) {
+                int count = input.read(header, offset, header.length - offset);
+                if (count == -1) {
+                    break;
+                }
+                offset += count;
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return Arrays.toString(header).equals("[71, 71, 85, 70]"); //GGUF
+    }
 
      public void downloadModel(View v){
          Toast.makeText(this,"Download",Toast.LENGTH_SHORT).show();
